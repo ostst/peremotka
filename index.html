@@ -13,6 +13,7 @@
 #pconn{position:sticky;top:0;z-index:50;background:#5a2030;color:#fff;font-weight:800;padding:10px 14px;text-align:center;font-size:15px}
 #pconn.ok{background:#1f6a3a}
 #pnav{display:none}
+#ppick .mrev{width:100%;font-size:22px;padding:18px}.mcard.mhid{cursor:default}
 #pteams .ptn{display:flex;gap:8px;flex-wrap:wrap}#pteams .ptn button{min-width:56px;font-size:20px}
 #ppick .mstep{margin-top:10px;padding-top:10px;border-top:1px solid #ffffff18}#ppick .mstep>b{display:block;font-size:18px;margin-bottom:8px;color:#2fd6c6}#ppick .mnow{font-size:22px;font-weight:900;margin-bottom:6px}#ppick .msong{background:#0d0a12;border:2px solid #ffffff22;border-radius:12px;padding:10px;margin-top:8px}#ppick .msong.done{opacity:.55}#ppick .mtt{font-size:18px;font-weight:800;margin-bottom:8px}#ppick .mtt small{font-weight:600;opacity:.7}#ppick .mdn{color:#5fe08a;font-weight:800}
 #ppick .pk.pt button{flex:1 1 40%;font-size:18px;padding:14px 8px}#ppick .pkh{color:#9d93ad;margin:6px 0 0;font-size:14px}#ppick button[disabled]{opacity:.5}
@@ -3351,7 +3352,7 @@ function tellPult(){let st=null;try{if(pultWin&&!pultWin.closed)pultWin.postMess
 function refreshJournal(){const s=SL[cur];if(!/Счёт/i.test(s.title||""))return;show(cur,0,true);step=1;slideEl.querySelectorAll("[data-step]").forEach(e=>e.classList.add("on"));journalStep(slideEl,D.n,true)}
 addEventListener("message",e=>{const d=e.data||{};if(IS_PULT){if(d.t==="state")renderPult(d);return}
  if(e.source&&!pultWin)pultWin=e.source;
- switch(d.cmd){case"kteam":kSetTeam(+d.t);break;case"tcount":{const v=Math.max(2,Math.min(5,+d.v||4));if(v!==D.n){D.n=v;save();location.reload()}}break;case"kpair":kSetPair(+d.a,+d.b);break;case"ksong":kSong(+d.mi,+d.t);break;case"key":document.dispatchEvent(new KeyboardEvent("keydown",{key:String(d.k),bubbles:true}));break;case"next":S.a();go(1);break;case"prev":go(-1);break;case"timer":pauseTimer();break;case"plus":if(timer)tLeft+=10;break;case"auto":toggleAuto();break;
+ switch(d.cmd){case"kteam":kSetTeam(+d.t);break;case"tcount":{const v=Math.max(2,Math.min(5,+d.v||4));if(v!==D.n){D.n=v;save();location.reload()}}break;case"krev":{const s=SL[cur];if(s&&s.board){const B=MB[s.board];mAuto(s.board);if(B.open!=null&&!B.rev&&B.play==null){B.rev=true;show(cur,0,false)}}}break;case"kpair":kSetPair(+d.a,+d.b);break;case"ksong":kSong(+d.mi,+d.t);break;case"key":document.dispatchEvent(new KeyboardEvent("keydown",{key:String(d.k),bubbles:true}));break;case"next":S.a();go(1);break;case"prev":go(-1);break;case"timer":pauseTimer();break;case"plus":if(timer)tLeft+=10;break;case"auto":toggleAuto();break;
   case"media":toggleMedia();break;case"bingo":toggleBingo();break;case"goto":show(+d.i,+d.i>=cur?1:-1);break;case"vo":{const s=SL[cur];if(s.vo)playVo(s.vo);break}
   case"score":D.scores[d.t][d.k]=d.v;save();refreshJournal();break;case"team":D.teams[d.t]=d.v;save();if(/^(Собираем банду|Обложка)$/.test(SL[cur].title))show(cur,0,true);try{refreshJournal()}catch(e){}tellPult();break;case"hello":tellPult();break;case"kmark":kMarkSet(+d.id);break;case"bonus":{const a=D.scores[d.t];if(a){a[6]=(+a[6]||0)+(+d.d);save();refreshJournal();tellPult();flash(`${TEAMS()[d.t]}: ${d.d>0?"+":""}${d.d} (бонус)`)}break}case"fifty":fifty();break;case"replay":replayFrag();break;case"redo":kRedo();break;case"wphoto":if(d.url&&!d.file){fetch(d.url).then(r=>r.blob()).then(b=>{setMedia("winner",new File([b],"winner.jpg",{type:"image/jpeg"}));if(SL[cur].title==="Победитель")show(cur,0,true);flash("Фото победителей загружено (с телефона)")});break}if(d.file){setMedia("winner",d.file);if(SL[cur].title==="Победитель")show(cur,0,true);flash("Фото победителей загружено")}break;case"wname":D.winner=String(d.v||"").trim();save();if(SL[cur].title==="Победитель")show(cur,0,true);break;case"wshow":{const k=SL.findIndex(x=>x.title==="Победитель");if(k>=0)show(k,1)}break;case"ksung":kSungSet(+d.id,String(d.v||""));break;case"bgm":toggleBgm();break}});
 function renderPult(st){const P=document.getElementById("pult");if(!P)return;try{renderPick(st)}catch(e){}try{P.querySelectorAll("[data-tc]").forEach(b=>{b.className=+b.dataset.tc===st.n?"y":"";b.onclick=()=>{if(+b.dataset.tc!==st.n&&confirm("Поменять число команд на "+b.dataset.tc+"? Экран перезагрузится (счёт сохранится)."))PS({cmd:"tcount",v:+b.dataset.tc})}})}catch(e){}try{const w=P.querySelector("#pteams .ptw");if(w&&!w.contains(document.activeElement)){w.innerHTML=st.teams.map((t,i)=>`<label class="ptl"><b>Р${i+1}</b><input data-tn="${i}" value="${esc(t)}" enterkeyhint="done" autocomplete="off"></label>`).join("");w.querySelectorAll("[data-tn]").forEach(n=>{n.onchange=()=>PS({cmd:"team",t:+n.dataset.tn,v:n.value.trim()||("Команда "+(+n.dataset.tn+1))});n.onkeydown=e=>{if(e.key==="Enter")n.blur()}})}}catch(e){}try{renderBon(st)}catch(e){}
@@ -3433,7 +3434,7 @@ function lrcRelink(mi){const m=D.mel[mi];if(m.lrc&&m.text.trim())applyLRC(mi,m.l
 
 /* ===== Меломан: команды сами выбирают кассету ===== */
 const MUSED=new Set();const TC={1:[1,2],2:[3,4],3:[5,6],4:[7,8]};const tourDone=t=>TC[t].every(c=>MUSED.has(c));
-function mPairs(){const n=D.n,P=[];for(let i=0;i<n;i+=2)P.push(i+1<n?[i,i+1]:[i]);try{const s=SL[cur],B=s&&s.board?MB[s.board]:null;if(B&&B.po)for(const k in B.po)P[k]=B.po[k]}catch(e){}return P}
+function mPairs(){const n=D.n;let P=[];for(let i=0;i<n;i+=2)P.push(i+1<n?[i,i+1]:[i]);try{const tb=SL[cur]&&SL[cur].board;const R4={1:[[0,1],[2,3]],2:[[0,2],[1,3]],3:[[0,3],[1,2]],4:[[1,2],[0,3]]},R3={1:[[0,1],[2]],2:[[0,2],[1]],3:[[1,2],[0]],4:[[0,1],[2]]};if(tb&&n===4)P=JSON.parse(JSON.stringify(R4[tb]));if(tb&&n===3)P=JSON.parse(JSON.stringify(R3[tb]))}catch(e){}try{const s=SL[cur],B=s&&s.board?MB[s.board]:null;if(B&&B.po)for(const k in B.po)P[k]=B.po[k]}catch(e){}return P}
 function kSetTeam(t){const s=SL[cur];if(!s||!s.board||!D.scores[t])return;const B=MB[s.board];if(B.play==null)return;const old=B.team;if(old===t)return;
  B.team=t;B.who[B.play]=t;(B.done=B.done||{})[B.play]=t;if(s.board===3)B.second=t;
  if(K){if(K.added&&D.scores[old]){D.scores[old][3]=(+D.scores[old][3]||0)-K.added;D.scores[t][3]=(+D.scores[t][3]||0)+K.added;save();try{refreshJournal()}catch(e){}}K.team=t}
@@ -3459,7 +3460,7 @@ function boardHTML(t){const B=MB[t],T=TOURS[t],P=mPairs()[B.pair];const done=!P|
   <p class="abs script sl" style="left:80px;top:380px;margin:0;font-size:48px;animation-delay:.4s">в каждой кассете — две песни, по одной на команду${t===3||t===4?" · поют двое из команды":""}</p>`}
   <div class="board">${TC[t].map((c,k)=>`<button class="cell ${MUSED.has(c)?"played":""}" data-open="${c}" style="left:${300+k*700}px;top:520px;width:620px;height:280px;animation-delay:${.4+k*.08}s" aria-label="Кассета ${c}">
     <span class="let" style="font-size:120px"></span><span class="vhs" style="height:230px"><span class="lab c${k%4}" style="font-size:44px">${MUSED.has(c)?"":"2 ПЕСНИ"}</span></span></button>`).join("")}</div>`}
-function cassHTML(t){const B=MB[t],T=TOURS[t],P=mPairs()[B.pair]||[],S=cassSongs(B.open);const left=S.filter(([m,i])=>!B.sang.includes(i));
+function cassHTML(t){if(!MB[t].rev)return mHidden(t);const B=MB[t],T=TOURS[t],P=mPairs()[B.pair]||[],S=cassSongs(B.open);const left=S.filter(([m,i])=>!B.sang.includes(i));
  const who=P[(B.first||0)===0?B.sang.length:1-B.sang.length];const whoN=who!=null?TEAMS()[who]:"";
  return `${hdr([["РАУНД 4 · МЕЛОМАН","p"],[`ТУР ${t}/4 · ${T[0]} ${T[1]}`,""]])}
   <div class="abs drop" style="left:60px;top:150px">${M(left.length?"ВЫБИРАЙТЕ ПЕСНЮ":"ПАРА СПЕЛА!","","font-size:96px")}</div>
@@ -3472,7 +3473,7 @@ function pickSong(t,mi){const B=MB[t],P=mPairs()[B.pair]||[];if(B.sang.includes(
  B.play=mi;B.team=ti;B.who[mi]=ti;(B.done=B.done||{})[mi]=ti;B.sang.push(mi);B.rep=0;B.two=false;if(t===3){B.two=true;B.second=ti;B.prev=null}show(cur,1,false)}
 function boardNext(s){const B=MB[s.board];
  if(B.play!=null){if(karaNext())return true;if(s.board===3&&B.two&&B.rep===0){B.rep=1;B.team=B.second;show(cur,1,false);return true}B.play=null;B.rep=0;B.two=false;show(cur,-1,false);return true}
- if(B.open!=null){const P=mPairs()[B.pair]||[];if(B.sang.length<Math.min(P.length,2)){flash("Вторая команда выбирает оставшуюся песню — клик по кассете");return true}B.open=null;B.pair++;show(cur,-1,false);return true}
+ if(B.open!=null){if(!B.rev){B.rev=true;S.pager&&S.pager();show(cur,0,false);return true}const P=mPairs()[B.pair]||[];if(B.sang.length<Math.min(P.length,2)){flash("Вторая команда выбирает оставшуюся песню — клик по кассете");return true}B.open=null;B.pair++;show(cur,-1,false);return true}
  if(mPairs()[B.pair]&&!tourDone(s.board)){flash("Пара выбирает кассету: клик по ней");return true}return false}
 function closeCass(t){const B=MB[t];if(B.play!=null){B.play=null}else if(B.open!=null){B.open=null;B.pair++}show(cur,-1,false)}
 
@@ -3860,9 +3861,11 @@ let PSEL=null;function renderPick(st){const e=document.getElementById("ppick");i
  if(p.play){h+=`<div class="mstep"><b>Сейчас поёт</b><div class="mnow">«${esc(p.play.l)}»</div><p class="pkh">Не та команда? Нажмите нужную — баллы уйдут ей:</p><div class="pk pt">${(p.pair.length?p.pair:T.map((_,i)=>i)).map(i=>`<button data-sg="${i}" class="${i===p.play.team?"y":""}">${esc(T[i]||"")}${i===p.play.team?" ✓":""}</button>`).join("")}</div></div>`}
  else{
   h+=`<div class="mstep"><b>① Какие команды играют</b><div class="pk pt">${T.map((n,i)=>`<button data-pr="${i}" class="${PSEL.includes(i)?"y":""}"${p.lock?" disabled":""}>${esc(n)}</button>`).join("")}</div>${p.lock?`<p class="pkh">Пара ещё не допела — сменить можно после второй песни</p>`:""}</div>`;
-  const pr=p.pair||[];
-  h+=`<div class="mstep"><b>② Песня → кто поёт</b><p class="pkh">Нажмите команду у той песни, которую она выбрала — песня сразу начнётся на экране.</p>${p.songs.map(sg=>`<div class="msong${sg.who!=null||sg.off?" done":""}"><div class="mtt">«${esc(sg.l)}» <small>${esc(sg.a)}</small></div>${sg.who!=null?`<div class="mdn">✓ спела: ${esc(T[sg.who]||"")}</div>`:sg.off?`<div class="pkh">сначала вторая песня из открытой кассеты</div>`:`<div class="pk pt">${pr.map(i=>`<button data-song="${sg.mi}" data-tm="${i}">▶ ${esc(T[i]||"")}</button>`).join("")}</div>`}</div>`).join("")}</div>`}
+  const pr=p.pair||[];const st2=p.songs.filter(x=>x.who!=null).map(x=>x.who);const left=pr.filter(i=>!st2.includes(i));
+  if(!p.rev)h+=`<div class="mstep"><button class="y mrev" data-rev="1">🎁 Открыть песни на экране</button><p class="pkh">Сейчас на экране пара и две закрытые кассеты. Объявили пару — открывайте.</p></div>`;
+  h+=`<div class="mstep"><b>② Песня → кто поёт</b><p class="pkh">Нажмите команду у той песни, которую она выбрала — песня сразу начнётся на экране.</p>${p.songs.map(sg=>`<div class="msong${sg.who!=null||sg.off?" done":""}"><div class="mtt">«${esc(sg.l)}» <small>${esc(sg.a)}</small></div>${sg.who!=null?`<div class="mdn">✓ спела: ${esc(T[sg.who]||"")}</div>`:sg.off?`<div class="pkh">сначала вторая песня из открытой кассеты</div>`:`<div class="pk pt">${(left.length?left:pr).map(i=>`<button data-song="${sg.mi}" data-tm="${i}">▶ ${esc(T[i]||"")}</button>`).join("")}</div>`}</div>`).join("")}</div>`}
  e.innerHTML=h;
+ e.querySelectorAll("[data-rev]").forEach(b=>b.onclick=()=>PS({cmd:"krev"}));
  e.querySelectorAll("[data-song]").forEach(b=>b.onclick=()=>PS({cmd:"ksong",mi:+b.dataset.song,t:+b.dataset.tm}));
  e.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>PS({cmd:"kteam",t:+b.dataset.sg}));
  e.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{const i=+b.dataset.pr;if(PSEL.length===2)PSEL=[i];else if(PSEL.includes(i))PSEL=PSEL.filter(x=>x!==i);else PSEL.push(i);
@@ -3884,15 +3887,22 @@ function mqUpd(){if(MQ.role==="d")remSt(RST);else if(typeof pRender==="function"
 function remoteIn(d){if(!d||!d.cmd)return;if(d.mid){if(RSEEN.has(d.mid))return;RSEEN.add(d.mid);if(RSEEN.size>500)RSEEN.clear()}window.dispatchEvent(new MessageEvent("message",{data:d}))}
 function pIn(d){if(!d||d.t!=="state")return;if(d.boot&&d.boot!==PB.boot){PB.boot=d.boot;PB.seq=0}if(d.seq&&d.seq<=PB.seq)return;if(d.seq)PB.seq=d.seq;renderPult(d)}
 
-function mAuto(t){const B=MB[t];if(B.play==null&&B.open==null&&mPairs()[B.pair]&&!tourDone(t)){const c=TC[t].find(x=>!MUSED.has(x));if(c!=null){B.open=c;B.sang=[];B.who={};B.first=0;MUSED.add(c)}}}
+function mAuto(t){const B=MB[t];if(B.play==null&&B.open==null&&mPairs()[B.pair]&&!tourDone(t)){const c=TC[t].find(x=>!MUSED.has(x));if(c!=null){B.open=c;B.sang=[];B.who={};B.first=0;B.rev=false;MUSED.add(c)}}}
+function mHidden(t){const B=MB[t],T=TOURS[t],P=mPairs()[B.pair]||[];
+ return `${hdr([["РАУНД 4 · МЕЛОМАН","p"],[`ТУР ${t}/4 · ${T[0]} ${T[1]}`,""]])}
+  <div class="abs drop" style="left:60px;top:150px">${M("НА СЦЕНУ!","","font-size:96px")}</div>
+  <span class="abs pill t pop" style="left:60px;top:290px;font-size:40px">ИГРАЮТ: ${P.map(i=>esc((TEAMS()[i]||"").toUpperCase())).join(" × ")}</span>
+  <p class="abs script sl" style="left:80px;top:370px;margin:0;font-size:46px;animation-delay:.3s">две песни — по одной на команду. Что на кассете?</p>
+  ${[0,1].map(k=>`<div class="abs mcard mhid" style="left:${60+k*920}px;top:440px;animation-delay:${.3+k*.15}s"><span class="mside c${k+1}">СТОРОНА ${k?"Б":"А"}</span><b class="mt" style="font-size:150px;line-height:1">?</b></div>`).join("")}`}
+
 function kSong(mi,team){const s=SL[cur];if(!s||!s.board)return;const t=s.board,B=MB[t],m=D.mel[mi];if(!m||B.play!=null)return;if(B.done&&B.done[mi]!=null){flash("Эту песню уже спели");return}
  if(B.open!==m.cass){B.open=m.cass;B.sang=[];B.who={};B.first=0;MUSED.add(m.cass)}
- if(B.sang.includes(mi)){flash("Эту песню уже спели");return}
+ if(B.sang.includes(mi)){flash("Эту песню уже спели");return}B.rev=true;
  const P=mPairs()[B.pair]||[];const idx=P.indexOf(team);if(idx>=0)B.first=idx===B.sang.length?0:1;
  pickSong(t,mi);if(B.play===mi&&B.team!==team)kSetTeam(team)}
 function melOpts(){try{const s=SL[cur];if(!s||!s.board)return null;const t=s.board,B=MB[t],P=mPairs()[B.pair]||[];
  const songs=[];mAuto(t);[B.open!=null?B.open:TC[t].find(x=>!MUSED.has(x))].filter(x=>x!=null).forEach(c=>cassSongs(c).forEach(([m,i])=>{songs.push({mi:i,l:m.title,a:m.artist,off:B.open!=null&&B.open!==c&&B.sang.length>0&&B.sang.length<Math.min(P.length,2),who:B.done&&B.done[i]!=null?B.done[i]:null})}));;
- return {tour:t,pair:P,play:B.play!=null?{mi:B.play,l:D.mel[B.play].title,team:B.team}:null,lock:B.play!=null||(B.open!=null&&B.sang.length>0&&B.sang.length<Math.min(P.length,2)),songs}}catch(e){return null}}
+ return {tour:t,rev:!!B.rev,pair:P,play:B.play!=null?{mi:B.play,l:D.mel[B.play].title,team:B.team}:null,lock:B.play!=null||(B.open!=null&&B.sang.length>0&&B.sang.length<Math.min(P.length,2)),songs}}catch(e){return null}}
 /* ===== автопилот: что листается само ===== */
 let MW=0;function mediaWait(i,f,max=60){clearInterval(MW);let seen=false,t0=Date.now();const k=SL[i].media;
  MW=setInterval(()=>{if(cur!==i){clearInterval(MW);return}const pl=player&&(!k||player.dataset.k===k)?player:null;
